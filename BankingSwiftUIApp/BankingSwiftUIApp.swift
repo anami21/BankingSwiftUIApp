@@ -1,5 +1,5 @@
 //
-//  BankingSwiftUIAppApp.swift
+//  BankingSwiftUIApp.swift
 //  BankingSwiftUIApp
 //
 //  Created by Rach's on 17/08/2026.

@@ -43,7 +43,7 @@ struct Transaction: Identifiable {
     let id: String
     let amount: Double
     let type: TransactionType
-    let timestmap: Date
+    let timestamp: Date
     let description: String
     
     enum TransactionType: Equatable {
@@ -55,7 +55,7 @@ struct Transaction: Identifiable {
 
 // MARK: - BankAccount Model
 
-class BankAccount{
+class BankAccount {
     // MARK: - Properties (Private with getter access)
     
     private(set) var balance: Double
@@ -70,7 +70,6 @@ class BankAccount{
     // MARK: - Initialization
     
     init(accountNumber: String = "ACC000000", accountHolder: String = "User", initialBalance: Double = 0.0) {
-        
         assert(initialBalance >= 0, "Initial balance cannot be negative")
         
         self.accountNumber = accountNumber
@@ -93,7 +92,7 @@ class BankAccount{
         
         balance += amount
         
-        let transaction = Transaction(id: UUID().uuidString, amount: amount, type: .deposit, timestmap: Date(), description: "Deposit of \(String(format: "%.2f", amount))")
+        let transaction = Transaction(id: UUID().uuidString, amount: amount, type: .deposit, timestamp: Date(), description: "Deposit of \(String(format: "%.2f", amount))")
         transactions.append(transaction)
     }
     
@@ -120,48 +119,48 @@ class BankAccount{
         balance -= amount
         dailyWithdrawnAmount += amount
         
-        let transaction = Transaction(id: UUID().uuidString, amount: amount, type: .withdrawal, timestmap: Date(), description: "Withdrawal of \(String(format: "%.2f", amount))")
+        let transaction = Transaction(id: UUID().uuidString, amount: amount, type: .withdrawal, timestamp: Date(), description: "Withdrawal of \(String(format: "%.2f", amount))")
         transactions.append(transaction)
+    }
+    
+    /// Transfer money to another account
+    func transfer(amount: Double, to recipientAccount: BankAccount) throws {
+        try withdraw(amount)
+        try recipientAccount.deposit(amount)
         
-        /// Transfer money to another account
-        func transfer(amount: Double, to recipientAccount: BankAccount) throws {
-            try withdraw(amount)
-            try recipientAccount.deposit(amount)
-            
-            if var lastTransaction = transactions.last {
-                lastTransaction = Transaction(id: lastTransaction.id, amount: lastTransaction.amount, type: .transfer, timestmap: lastTransaction.timestmap, description: "Transfer to \(recipientAccount.accountNumber)")
-                transactions[transactions.count - 1] = lastTransaction
-            }
+        if var lastTransaction = transactions.last {
+            lastTransaction = Transaction(id: lastTransaction.id, amount: lastTransaction.amount, type: .transfer, timestamp: lastTransaction.timestamp, description: "Transfer to \(recipientAccount.accountNumber)")
+            transactions[transactions.count - 1] = lastTransaction
         }
-        
-        /// Check if account has sufficient balance
-        func hasSufficientBalance(_ amount: Double) -> Bool {
-            return balance >= amount && amount
-             > 0
+    }
+    
+    /// Check if account has sufficient balance
+    func hasSufficientBalance(_ amount: Double) -> Bool {
+        return balance >= amount && amount
+         > 0
+    }
+    
+    /// Get transactions of a specific type
+    func getTransactions(ofType type: Transaction.TransactionType) -> [Transaction] {
+        return transactions.filter { $0.type == type }
+    }
+    
+    ///Close the account
+    func closeAccount() {
+        status = .closed
+    }
+    
+    ///Freeze the Account
+    func freezeAccount() {
+        status = .frozen
+    }
+    
+    ///Set daily withdrawal limit
+    func setDailyWithdrawalLimit(_ limit: Double) throws {
+        guard limit > 0 else {
+            throw TransactionError.invalidAmount
         }
-        
-        /// Get transactions of a specific type
-        func getTransactionType(ofType type: Transaction.TransactionType) -> [Transaction] {
-            return transactions.filter { $0.type == type }
-        }
-        
-        ///Close the account
-        func closeAccount() {
-            status = .closed
-        }
-        
-        ///Freeze the Account
-        func freezeAccount() {
-            status = .frozen
-        }
-        
-        ///Set daily withdrawal limit
-        func setDailyWithdrawalLimit(_ limit: Double) throws {
-            guard limit > 0 else {
-                throw TransactionError.invalidAmount
-            }
-            dailyWithdrawalLimit = limit
-        }
+        dailyWithdrawalLimit = limit
     }
     
     // MARK: - Private Methods
